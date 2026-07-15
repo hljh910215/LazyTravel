@@ -1,0 +1,39 @@
+﻿@model IEnumerable<LazyTravel.Models.TravelGroup>
+
+@{
+    ViewData["Title"] = "揪團管理";
+}
+
+<h1>揪團管理</h1>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>編號</th>
+            <th>揪團名稱</th>
+            <th>團主</th>
+            <th>目前人數</th>
+            <th>人數上限</th>
+            <th>加入規則</th>
+            <th>狀態</th>
+            <th>公開</th>
+            <th>建立時間</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.GroupId</td>
+                <td>@item.GroupTitle</td>
+                <td>@item.OwnerMember?.Name</td>
+                <td>@item.CurrentPeople</td>
+                <td>@item.MaxPeople</td>
+                <td>@item.JoinRule</td>
+                <td>@item.GroupStatus</td>
+                <td>@(item.IsPublic ? "公開" : "不公開")</td>
+                <td>@item.CreatedAt</td>
+            </tr>
+        }
+    </tbody>
+</table>
