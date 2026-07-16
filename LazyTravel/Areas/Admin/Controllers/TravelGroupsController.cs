@@ -1,6 +1,7 @@
 ﻿using LazyTravel.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using LazyTravel.Models.ViewModels;
 
 namespace LazyTravel.Areas.Admin.Controllers
 {
@@ -14,23 +15,131 @@ namespace LazyTravel.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+    string? keyword,
+    List<string>? selectedJoinRules,
+    List<string>? selectedGroupStatuses,
+    List<string>? selectedReviewStatuses,
+    List<string>? selectedPublicStatuses,
+    string sortOrder = "asc",
+    int activePage = 1,
+    int deletedPage = 1,
+    string tab = "active")
         {
-            var activeGroups = await _context.TravelGroups
+            int pageSize = 10;
+
+            selectedJoinRules ??= new List<string>();
+            selectedGroupStatuses ??= new List<string>();
+            selectedReviewStatuses ??= new List<string>();
+            selectedPublicStatuses ??= new List<string>();
+
+            var query = _context.TravelGroups
                 .Include(g => g.OwnerMember)
-                .Where(g => g.IsDelete == false)
-                .OrderByDescending(g => g.CreatedAt)
-                .ToListAsync();
+                .AsQueryable();
 
-            var deletedGroups = await _context.TravelGroups
-                .Include(g => g.OwnerMember)
-                .Where(g => g.IsDelete == true)
-                .OrderByDescending(g => g.UpdatedAt)
-                .ToListAsync();
+            // 關鍵字搜尋：房間名稱、說明、國家、地區、團主
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                bool isNumber = int.TryParse(keyword, out int groupId);
 
-            ViewBag.DeletedGroups = deletedGroups;
+                query = query.Where(g =>
+                    (isNumber && g.GroupId == groupId) ||
+                    g.GroupTitle.Contains(keyword) ||
+                    (g.Description != null && g.Description.Contains(keyword)) ||
+                    (g.Country != null && g.Country.Contains(keyword)) ||
+                    (g.Region != null && g.Region.Contains(keyword)) ||
+                    (g.OwnerMember != null && g.OwnerMember.Name.Contains(keyword)));
+            }
 
-            return View(activeGroups);
+            // 加入規則複選
+            if (selectedJoinRules.Any())
+            {
+                query = query.Where(g => selectedJoinRules.Contains(g.JoinRule));
+            }
+
+            // 揪團狀態複選
+            if (selectedGroupStatuses.Any())
+            {
+                query = query.Where(g => selectedGroupStatuses.Contains(g.GroupStatus));
+            }
+
+            // 審核狀態複選
+            if (selectedReviewStatuses.Any())
+            {
+                query = query.Where(g => selectedReviewStatuses.Contains(g.ReviewStatus));
+            }
+
+            // 公開狀態複選
+            if (selectedPublicStatuses.Any())
+            {
+                if (selectedPublicStatuses.Contains("公開") && !selectedPublicStatuses.Contains("不公開"))
+                {
+                    query = query.Where(g => g.IsPublic == true);
+                }
+                else if (!selectedPublicStatuses.Contains("公開") && selectedPublicStatuses.Contains("不公開"))
+                {
+                    query = query.Where(g => g.IsPublic == false);
+                }
+            }
+
+            var activeQuery = query.Where(g => g.IsDelete == false);
+            var deletedQuery = query.Where(g => g.IsDelete == true);
+
+            // 排序：預設小到大
+            if (sortOrder == "desc")
+            {
+                activeQuery = activeQuery.OrderByDescending(g => g.GroupId);
+                deletedQuery = deletedQuery.OrderByDescending(g => g.GroupId);
+            }
+            else
+            {
+                activeQuery = activeQuery.OrderBy(g => g.GroupId);
+                deletedQuery = deletedQuery.OrderBy(g => g.GroupId);
+            }
+
+            if (activePage < 1)
+            {
+                activePage = 1;
+            }
+
+            if (deletedPage < 1)
+            {
+                deletedPage = 1;
+            }
+
+            var activeTotalCount = await activeQuery.CountAsync();
+            var deletedTotalCount = await deletedQuery.CountAsync();
+
+            var vm = new TravelGroupAdminIndexViewModel
+            {
+                ActiveGroups = await activeQuery
+                    .Skip((activePage - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync(),
+
+                DeletedGroups = await deletedQuery
+                    .Skip((deletedPage - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync(),
+
+                Keyword = keyword,
+
+                SelectedJoinRules = selectedJoinRules,
+                SelectedGroupStatuses = selectedGroupStatuses,
+                SelectedReviewStatuses = selectedReviewStatuses,
+                SelectedPublicStatuses = selectedPublicStatuses,
+
+                SortOrder = sortOrder,
+
+                ActivePage = activePage,
+                DeletedPage = deletedPage,
+                ActiveTotalPages = (int)Math.Ceiling(activeTotalCount / (double)pageSize),
+                DeletedTotalPages = (int)Math.Ceiling(deletedTotalCount / (double)pageSize),
+                PageSize = pageSize,
+                Tab = tab
+            };
+
+            return View(vm);
         }
 
         public async Task<IActionResult> Details(int id)

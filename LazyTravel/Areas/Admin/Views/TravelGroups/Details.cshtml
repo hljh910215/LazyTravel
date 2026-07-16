@@ -77,6 +77,19 @@
         <td>@(Model.IsPublic ? "公開" : "不公開")</td>
     </tr>
     <tr>
+        <th>行程時間</th>
+        <td>
+            @if (Model.StartDate != null && Model.EndDate != null)
+            {
+                @($"{Model.StartDate:yyyy/MM/dd} ～ {Model.EndDate:yyyy/MM/dd}")
+            }
+            else
+            {
+                <span>尚未設定</span>
+            }
+        </td>
+    </tr>
+    <tr>
         <th>建立時間</th>
         <td>@Model.CreatedAt</td>
     </tr>

@@ -1,11 +1,193 @@
-﻿@model IEnumerable<LazyTravel.Models.TravelGroup>
+﻿@model LazyTravel.Models.ViewModels.TravelGroupAdminIndexViewModel
 
 @{
     ViewData["Title"] = "揪團管理";
-    var deletedGroups = ViewBag.DeletedGroups as List<LazyTravel.Models.TravelGroup>;
+    
 }
 
 <h1>揪團管理</h1>
+
+<form asp-area="Admin"
+      asp-controller="TravelGroups"
+      asp-action="Index"
+      method="get"
+      class="card card-body mb-3">
+
+    <input type="hidden" name="tab" value="@Model.Tab" />
+
+    <div class="d-flex gap-2 align-items-start flex-wrap">
+
+        <div style="min-width: 320px;">
+            <label class="form-label">關鍵字搜尋</label>
+            <input type="text"
+                   name="keyword"
+                   value="@Model.Keyword"
+                   class="form-control"
+                   placeholder="搜尋房間名稱、說明、國家、地區、團主" />
+        </div>
+
+        <div>
+            <label class="form-label">篩選條件</label>
+
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    選擇篩選條件
+                </button>
+
+                <div class="dropdown-menu p-3" style="min-width: 280px;">
+
+                    <div class="mb-2 fw-bold">加入規則</div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedJoinRules"
+                               value="直接加入"
+                               checked="@(Model.SelectedJoinRules.Contains("直接加入"))" />
+                        <label class="form-check-label">直接加入</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedJoinRules"
+                               value="需團主審核"
+                               checked="@(Model.SelectedJoinRules.Contains("需團主審核"))" />
+                        <label class="form-check-label">需團主審核</label>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-2 fw-bold">揪團狀態</div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedGroupStatuses"
+                               value="等待中"
+                               checked="@(Model.SelectedGroupStatuses.Contains("等待中"))" />
+                        <label class="form-check-label">等待中</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedGroupStatuses"
+                               value="已成團"
+                               checked="@(Model.SelectedGroupStatuses.Contains("已成團"))" />
+                        <label class="form-check-label">已成團</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedGroupStatuses"
+                               value="已額滿"
+                               checked="@(Model.SelectedGroupStatuses.Contains("已額滿"))" />
+                        <label class="form-check-label">已額滿</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedGroupStatuses"
+                               value="已取消"
+                               checked="@(Model.SelectedGroupStatuses.Contains("已取消"))" />
+                        <label class="form-check-label">已取消</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedGroupStatuses"
+                               value="已結束"
+                               checked="@(Model.SelectedGroupStatuses.Contains("已結束"))" />
+                        <label class="form-check-label">已結束</label>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-2 fw-bold">審核狀態</div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedReviewStatuses"
+                               value="正常"
+                               checked="@(Model.SelectedReviewStatuses.Contains("正常"))" />
+                        <label class="form-check-label">正常</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedReviewStatuses"
+                               value="檢舉審核中"
+                               checked="@(Model.SelectedReviewStatuses.Contains("檢舉審核中"))" />
+                        <label class="form-check-label">檢舉審核中</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedReviewStatuses"
+                               value="已下架"
+                               checked="@(Model.SelectedReviewStatuses.Contains("已下架"))" />
+                        <label class="form-check-label">已下架</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedReviewStatuses"
+                               value="違規"
+                               checked="@(Model.SelectedReviewStatuses.Contains("違規"))" />
+                        <label class="form-check-label">違規</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedReviewStatuses"
+                               value="無違規"
+                               checked="@(Model.SelectedReviewStatuses.Contains("無違規"))" />
+                        <label class="form-check-label">無違規</label>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-2 fw-bold">公開狀態</div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedPublicStatuses"
+                               value="公開"
+                               checked="@(Model.SelectedPublicStatuses.Contains("公開"))" />
+                        <label class="form-check-label">公開</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="selectedPublicStatuses"
+                               value="不公開"
+                               checked="@(Model.SelectedPublicStatuses.Contains("不公開"))" />
+                        <label class="form-check-label">不公開</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label">排序</label>
+            <select name="sortOrder" class="form-select">
+                <option value="asc" selected="@(Model.SortOrder == "asc")">編號小到大 ↑</option>
+                <option value="desc" selected="@(Model.SortOrder == "desc")">編號大到小 ↓</option>
+            </select>
+        </div>
+
+        <div class="align-self-end">
+            <button type="submit" class="btn btn-primary">搜尋</button>
+
+            <a asp-area="Admin"
+               asp-controller="TravelGroups"
+               asp-action="Index"
+               class="btn btn-secondary">
+                清除
+            </a>
+        </div>
+    </div>
+</form>
 
 @if (TempData["SuccessMessage"] != null)
 {
@@ -39,7 +221,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var item in Model.ActiveGroups)
         {
             <tr ondblclick="location.href='@Url.Action("Details", "TravelGroups", new { area = "Admin", id = item.GroupId })'"
                 style="cursor:pointer;">
@@ -109,9 +291,9 @@
         </tr>
     </thead>
     <tbody>
-        @if (deletedGroups != null && deletedGroups.Any())
+        @if (Model.DeletedGroups != null && Model.DeletedGroups.Any())
         {
-            foreach (var item in deletedGroups)
+            foreach (var item in Model.DeletedGroups)
             {
                 <tr ondblclick="location.href='@Url.Action("Details", "TravelGroups", new { area = "Admin", id = item.GroupId })'"
                     style="cursor:pointer;">
