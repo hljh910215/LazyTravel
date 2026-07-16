@@ -57,4 +57,11 @@ public partial class TravelGroup
     [ForeignKey("OwnerMemberId")]
     [InverseProperty("TravelGroups")]
     public virtual Member OwnerMember { get; set; }
+
+    public string ReviewStatus { get; set; } = null!;
+    public string? Country { get; set; }
+    public string? Region { get; set; }
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+
 }
