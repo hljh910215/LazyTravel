@@ -17,6 +17,8 @@ namespace LazyTravel.Areas.Admin.Controllers
 
         public async Task<IActionResult> Index(
     string? keyword,
+    DateTime? createdAtFrom,
+    DateTime? createdAtTo,
     List<string>? selectedJoinRules,
     List<string>? selectedGroupStatuses,
     List<string>? selectedReviewStatuses,
@@ -49,6 +51,16 @@ namespace LazyTravel.Areas.Admin.Controllers
                     (g.Country != null && g.Country.Contains(keyword)) ||
                     (g.Region != null && g.Region.Contains(keyword)) ||
                     (g.OwnerMember != null && g.OwnerMember.Name.Contains(keyword)));
+            }
+            if (createdAtFrom.HasValue)
+            {
+                query = query.Where(g => g.CreatedAt >= createdAtFrom.Value);
+            }
+
+            if (createdAtTo.HasValue)
+            {
+                var endDate = createdAtTo.Value.Date.AddDays(1).AddTicks(-1);
+                query = query.Where(g => g.CreatedAt <= endDate);
             }
 
             // 加入規則複選
@@ -123,6 +135,9 @@ namespace LazyTravel.Areas.Admin.Controllers
                     .ToListAsync(),
 
                 Keyword = keyword,
+
+                CreatedAtFrom = createdAtFrom,
+                CreatedAtTo = createdAtTo,
 
                 SelectedJoinRules = selectedJoinRules,
                 SelectedGroupStatuses = selectedGroupStatuses,

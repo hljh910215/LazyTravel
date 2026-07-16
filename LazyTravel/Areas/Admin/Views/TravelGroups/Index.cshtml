@@ -17,6 +17,50 @@
 
     <div class="d-flex gap-2 align-items-start flex-wrap">
 
+        <div class="ms-auto" style="min-width: 360px;">
+            <label class="form-label">已選取篩選條件</label>
+
+            <div class="border rounded p-2 bg-light" style="min-height: 42px;">
+                @if (
+                                Model.SelectedJoinRules.Any() ||
+                                Model.SelectedGroupStatuses.Any() ||
+                                Model.SelectedReviewStatuses.Any() ||
+                                Model.SelectedPublicStatuses.Any() ||
+                                Model.SortOrder == "desc"
+                                )
+                {
+                    foreach (var item in Model.SelectedJoinRules)
+                    {
+                        <span class="badge bg-primary me-1 mb-1">加入規則：@item</span>
+                    }
+
+                    foreach (var item in Model.SelectedGroupStatuses)
+                    {
+                        <span class="badge bg-success me-1 mb-1">揪團狀態：@item</span>
+                    }
+
+                    foreach (var item in Model.SelectedReviewStatuses)
+                    {
+                        <span class="badge bg-warning text-dark me-1 mb-1">審核狀態：@item</span>
+                    }
+
+                    foreach (var item in Model.SelectedPublicStatuses)
+                    {
+                        <span class="badge bg-info text-dark me-1 mb-1">公開狀態：@item</span>
+                    }
+
+                    @if (Model.SortOrder == "desc")
+                    {
+                        <span class="badge bg-secondary me-1 mb-1">排序：編號大到小 ↓</span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">目前未選取篩選條件</span>
+                }
+            </div>
+        </div>
+
         <div style="min-width: 320px;">
             <label class="form-label">關鍵字搜尋</label>
             <input type="text"
